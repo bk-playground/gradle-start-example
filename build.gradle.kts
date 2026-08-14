@@ -6,6 +6,7 @@ plugins {
     kotlin("plugin.serialization") version "2.2.20"
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
     application
+    jacoco
 }
 
 repositories { mavenCentral() }
@@ -33,4 +34,16 @@ tasks.withType<KotlinJvmCompile>().configureEach {
 }
 tasks.withType<JavaCompile>().configureEach { options.release.set(21) }
 
-tasks.test { useJUnitPlatform() }
+tasks.test {
+    useJUnitPlatform()
+    finalizedBy(tasks.jacocoTestReport)
+}
+
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+        csv.required.set(false)
+    }
+}
